@@ -18,9 +18,10 @@ mysum []     = 0
 mysum (n:ns) = n + mysum ns
 
 -- returns the average of a list
--- e.g. average [1,2,3] = 2
--- average [] = undefined
--- average xs = mysum xs / mylength xs
+-- e.g. average [1,2,3] = 2.0
+average :: Fractional a => [a] -> a
+average [] = undefined
+average xs = sum xs / fromIntegral (length xs)
 
 -- returns the first element of a list
 -- e.g. myhead [1,2,3] = 1
@@ -94,38 +95,88 @@ mult :: Int -> Int -> Int -> Int
 mult a b c = a * b * c
 
 -- fst: first element of a tuple (x, y)
+myfst :: (a, b) -> a
+myfst (x, _) = x
+
 -- snd: second element of a tuple (x, y)
+mysnd :: (a, b) -> b
+mysnd (_, y) = y
 
 -- take n lst
 -- returns the first n elements of list lst
+mytake :: Int -> [a] -> [a]
+mytake _ []     = []
+mytake n (x:xs) | n <= 0    = []
+                | otherwise = x : mytake (n - 1) xs
 
 -- zip a b: combines two lists into a list of tuples
+myzip :: [a] -> [b] -> [(a, b)]
+myzip [] _          = []
+myzip _ []          = []
+myzip (x:xs) (y:ys) = (x, y) : myzip xs ys
 
 -- id x: identity function
+myid :: a -> a
+myid x = x
 
 -- lambda functions
+-- e.g. (\x -> x + 1) 4 = 5
 
 -- operator sections
+-- e.g. (+ 1) 4 = 5, (2 *) 5 = 10
 
 -- twice function
+twice :: (a -> a) -> a -> a
+twice f x = f (f x)
 
 -- makeAdder
+makeAdder :: Num a => a -> (a -> a)
+makeAdder n = (+ n)
 
 -- flip
+myflip :: (a -> b -> c) -> b -> a -> c
+myflip f y x = f x y
 
 -- map
+mymap :: (a -> b) -> [a] -> [b]
+mymap _ []     = []
+mymap f (x:xs) = f x : mymap f xs
 
 -- filter
+myfilter :: (a -> Bool) -> [a] -> [a]
+myfilter _ []     = []
+myfilter p (x:xs) | p x       = x : myfilter p xs
+                  | otherwise = myfilter p xs
 
 -- all, any
+myall :: (a -> Bool) -> [a] -> Bool
+myall _ []     = True
+myall p (x:xs) = p x && myall p xs
+
+myany :: (a -> Bool) -> [a] -> Bool
+myany _ []     = False
+myany p (x:xs) = p x || myany p xs
 
 -- takeWhile
+mytakeWhile :: (a -> Bool) -> [a] -> [a]
+mytakeWhile _ []     = []
+mytakeWhile p (x:xs) | p x       = x : mytakeWhile p xs
+                     | otherwise = []
 
 -- dropWhile
+mydropWhile :: (a -> Bool) -> [a] -> [a]
+mydropWhile _ []     = []
+mydropWhile p (x:xs) | p x       = mydropWhile p xs
+                     | otherwise = x : xs
 
 -- foldr (right fold)
+myfoldr :: (a -> b -> b) -> b -> [a] -> b
+myfoldr _ z []     = z
+myfoldr f z (x:xs) = f x (myfoldr f z xs)
 
 -- function composition
+compose :: (b -> c) -> (a -> b) -> a -> c
+compose f g x = f (g x)
 
 --
 -- insertion sort
@@ -133,6 +184,7 @@ mult a b c = a * b * c
 
 -- What's the most general type signature for a function that sorts a list of
 -- items?
+-- sort :: Ord a => [a] -> [a]
 
 -- Write a function insert x L that inserts x into the correct position in the
 -- sorted list L. Assume L is a sorted list, and x is the same type as items on
@@ -219,18 +271,22 @@ range n = take n [0..]
 isPrime :: Int -> Bool
 isPrime n = n > 1 && all nonDivisor candidates
             where nonDivisor d = n `mod` d /= 0
-                  leqSquare d = d * d <= n
-                  candidates = takeWhile leqSquare [2 ..]
+                  leqSquare d  = d * d <= n
+                  candidates   = takeWhile leqSquare [2 ..]
 
 -- Define primes to be infinite (!) list of all primes [2, 3, 5, 7, 11, ...]
+primes :: [Int]
 primes = filter isPrime [2..]
 
 -- firstNprimes n returns a list of the first n prime numbers
+firstNprimes :: Int -> [Int]
 firstNprimes n = take n primes
 
 -- primessLessThan n returns a list of all primes less than n
+primesLessThan :: Int -> [Int]
 primesLessThan n = takeWhile (<n) primes
 
 -- nthPrime n returns the nth prime, e.g. if n is 1 then 2 is returned; if n is
 -- 2 then 3 is returned, ...
+nthPrime :: Int -> Int
 nthPrime n = primes !! (n - 1)
